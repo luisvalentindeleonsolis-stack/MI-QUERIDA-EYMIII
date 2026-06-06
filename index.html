@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Princesa, Mi Reina, Mi Niña Hermosa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cursive: ['Alex Brush', 'cursive'],
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        rosegold: {
+                            50: '#fff5f6',
+                            100: '#ffe6e9',
+                            200: '#ffd0d6',
+                            300: '#ffa3ae',
+                            400: '#ff6e81',
+                            500: '#f63d59',
+                            600: '#e31b3e',
+                            700: '#be102e',
+                            800: '#9d112a',
+                            900: '#831328',
+                        },
+                        velvet: {
+                            950: '#0e0104',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #070001;
+            overflow-x: hidden;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 18px rgba(246, 61, 89, 0.45);
+        }
+
+        .gold-border {
+            border-image: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c) 1;
+        }
+
+        .gold-text {
+            background: linear-gradient(to right, #dfba6b, #fcf6ba, #cda142, #fbf5b7, #b8860b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(20, 2, 6, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(246, 61, 89, 0.35);
+            border-radius: 3px;
+        }
+
+        .glowing-orb {
+            filter: blur(150px);
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .page-transition {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        .music-pulse {
+            animation: pulse-soft 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-200 h-full flex flex-col relative select-none">
+
+    <div class="absolute top-10 left-10 w-96 h-96 bg-rosegold-700 rounded-full glowing-orb"></div>
+    <div class="absolute bottom-10 right-10 w-96 h-96 bg-pink-600 rounded-full glowing-orb"></div>
+
+    <canvas id="heartRainCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <div class="flex-1 flex flex-col md:flex-row h-full overflow-hidden z-10 relative">
+        
+        <aside class="w-full md:w-80 bg-velvet-950/95 border-b md:border-b-0 md:border-r border-rosegold-900/30 backdrop-blur-md flex flex-col justify-between shrink-0 z-20 overflow-y-auto custom-scrollbar">
+            <div class="p-6">
+                <div class="text-center md:text-left mb-6 border-b border-rosegold-900/20 pb-4">
+                    <span class="font-cursive text-5xl gold-text block">Mi Princesa</span>
+                    <span class="text-[9px] tracking-widest uppercase font-semibold text-rosegold-400">Libro de Versos Eternos</span>
+                </div>
+                
+                <div class="hidden md:block">
+                    <h4 class="text-[10px] uppercase font-bold tracking-widest text-rosegold-500 mb-3">Estaciones del Corazón</h4>
+                    <div class="space-y-1 max-h-[52vh] overflow-y-auto custom-scrollbar pr-2" id="indexList">
+                        <!-- Se llena mediante Javascript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 bg-rosegold-950/20 border-t border-rosegold-900/10 hidden md:block">
+                <p class="text-[11px] text-rosegold-300/80 italic leading-relaxed">
+                    "Tú eres la tinta dorada de mi alma, mi dueña hermosa, mi dulce bonita..."
+                </p>
+            </div>
+        </aside>
+
+        <section class="flex-1 flex flex-col overflow-hidden justify-between">
+            
+            <div class="px-6 py-4 flex items-center justify-between border-b border-rosegold-900/10 bg-velvet-950/40 backdrop-blur-sm">
+                <button onclick="prevPage()" class="flex items-center gap-2 text-xs font-semibold text-rosegold-400 hover:text-rosegold-300 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+                </button>
+                <div class="text-center">
+                    <span id="pageCounter" class="text-xs font-mono tracking-widest text-rosegold-400 bg-rosegold-950/50 px-3 py-1 rounded-full border border-rosegold-900/20">Página 1 de 21</span>
+                </div>
+                <button onclick="nextPage()" class="flex items-center gap-2 text-xs font-semibold text-rosegold-400 hover:text-rosegold-300 transition-colors">
+                    Siguiente <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 flex items-center justify-center relative custom-scrollbar">
+                
+                <div class="w-full max-w-2xl bg-gradient-to-b from-velvet-950/95 to-black/98 border border-rosegold-900/30 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-md">
+                    <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-rosegold-500/20 rounded-tl-xl"></div>
+                    <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-rosegold-500/20 rounded-tr-xl"></div>
+                    <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-rosegold-500/20 rounded-bl-xl"></div>
+                    <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-rosegold-500/20 rounded-br-xl"></div>
+
+                    <div id="pageContent" class="page-transition min-h-[460px] flex flex-col justify-center">
+                        <!-- Contenido inyectado por JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="px-6 py-4 bg-velvet-950/80 border-t border-rosegold-900/10 text-center text-[11px] text-rosegold-400/70 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div>
+                    Mi dueña, mi dulce bonita, mi estrellita linda • <span class="gold-text font-semibold">Mi Reina Hermosa</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rosegold-500 animate-pulse"></span>
+                    Cada verso nace de mi alma para ti
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Reproductor flotante de música con cargador local e indicador visual -->
+    <div class="fixed bottom-16 right-4 z-50 flex flex-col items-end gap-2">
+        <div id="musicHint" class="music-pulse bg-gradient-to-r from-rosegold-600 to-pink-500 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-lg border border-rosegold-400/30 flex items-center gap-1.5 transition-all duration-500">
+            <span class="inline-block w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span>¡Sube tu MP3 de "Those Eyes" aquí! 🎵</span>
+        </div>
+
+        <div class="bg-velvet-950/95 border border-rosegold-900/30 p-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2" id="musicPlayer">
+            <button onclick="toggleMusic()" class="w-10 h-10 rounded-full bg-rosegold-600 hover:bg-rosegold-500 flex items-center justify-center text-white transition-all shadow-md shadow-rosegold-600/20 relative">
+                <span id="musicPulseRing" class="hidden absolute inset-0 rounded-full border border-rosegold-400 animate-ping opacity-75"></span>
+                <i id="musicIcon" data-lucide="music" class="w-5 h-5"></i>
+            </button>
+
+            <button onclick="document.getElementById('localAudioInput').click()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition-all border border-slate-700/50" title="Cargar tu propio archivo MP3">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+            </button>
+            <input type="file" id="localAudioInput" accept="audio/*" class="hidden" onchange="loadLocalAudio(event)">
+
+            <div class="flex flex-col pr-3 max-w-[130px] md:max-w-[180px]">
+                <span class="text-[10px] text-rosegold-300 font-bold truncate block" id="musicTrack">Those Eyes - New West</span>
+                <span class="text-[8px] text-slate-400 block" id="musicStatus">Presiona subir carpeta para cargar tu MP3</span>
+            </div>
+
+            <audio id="audioSource" loop preload="auto" src="https://pub-c5e31b5cdafb419a824f6111b2d18482.r2.dev/New%20West%20-%20Those%20Eyes.mp3"></audio>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 21; // Actualizado a 21 páginas
+
+        const canvas = document.getElementById('heartRainCanvas');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class HeartParticle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height; 
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.size = Math.random() * 5 + 3;
+                this.speedY = Math.random() * 0.5 + 0.25;
+                this.speedX = Math.sin(Math.random() * Math.PI) * 0.15;
+                this.opacity = Math.random() * 0.45 + 0.15;
+                this.rotation = Math.random() * Math.PI;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.006;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height + 20 || this.x < -20 || this.x > canvas.width + 20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = "#ff5c75"; 
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-this.size / 2, -this.size / 2, -this.size, this.size / 3, 0, this.size);
+                ctx.bezierCurveTo(this.size, this.size / 3, this.size / 2, -this.size / 2, 0, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 45; i++) {
+            hearts.push(new HeartParticle());
+        }
+
+        function animateHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            requestAnimationFrame(animateHearts);
+        }
+        animateHearts();
+
+        let musicPlaying = false;
+        const audio = document.getElementById('audioSource');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicHint = document.getElementById('musicHint');
+        const musicPulseRing = document.getElementById('musicPulseRing');
+        const musicStatus = document.getElementById('musicStatus');
+        const musicTrack = document.getElementById('musicTrack');
+
+        function loadLocalAudio(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                audio.src = fileURL;
+                audio.load();
+                
+                if (musicTrack) {
+                    musicTrack.innerText = file.name.replace(/\.[^/.]+$/, "");
+                }
+                if (musicStatus) {
+                    musicStatus.innerText = "Audio local listo";
+                }
+                if (musicHint) {
+                    musicHint.classList.add('hidden');
+                }
+
+                musicPlaying = false;
+                toggleMusic();
+            }
+        }
+
+        function toggleMusic() {
+            if (musicPlaying) {
+                audio.pause();
+                musicIcon.setAttribute('data-lucide', 'volume-x');
+                musicPulseRing.classList.add('hidden');
+                if (musicStatus) musicStatus.innerText = "Pausado";
+                musicPlaying = false;
+            } else {
+                if (musicHint) {
+                    musicHint.classList.add('hidden');
+                }
+                audio.play().then(() => {
+                    musicIcon.setAttribute('data-lucide', 'volume-2');
+                    musicPulseRing.classList.remove('hidden');
+                    if (musicStatus) musicStatus.innerText = "Reproduciendo";
+                    musicPlaying = true;
+                }).catch(e => {
+                    audio.volume = 0.8;
+                    audio.play().then(() => {
+                        musicIcon.setAttribute('data-lucide', 'volume-2');
+                        musicPulseRing.classList.remove('hidden');
+                        if (musicStatus) musicStatus.innerText = "Reproduciendo";
+                        musicPlaying = true;
+                    }).catch(err => {
+                        if (musicStatus) musicStatus.innerText = "Presiona Play para reproducir";
+                    });
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // Base de datos de 21 páginas poéticas y de su historia
+        const bookPages = {
+            1: {
+                title: "El Umbral de Tu Presencia",
+                quote: "Mi princesa: el primer suspiro de una eternidad juntos",
+                content: `
+                    <div class="text-center space-y-6">
+                        <div class="font-serif text-4xl md:text-5xl font-extrabold gold-text text-glow tracking-wider uppercase mb-2 animate-pulse">MI REINA EYMI</div>
+                        <h3 class="text-lg font-serif italic text-rosegold-300">"El instante sagrado en que te convertiste en mi norte y mi luz"</h3>
+                        <div class="space-y-4 text-sm text-slate-300/90 leading-relaxed text-justify max-w-lg mx-auto">
+                            <p>
+                                Hay nombres que se pronuncian con la boca y nombres que se tallan directamente sobre la piel del espíritu. Tu sola existencia, mi princesa hermosa, no es un hecho común en este mundo desabrido; eres la melodía que apacigua mis tormentas y el faro de luz pura que me rescató de un silencio frío y prolongado para darme un nuevo palpitar.
+                            </p>
+                            <p>
+                                Este libro interactivo ha sido tejido con el hilo de mi verdad más profunda. He querido construir aquí un rincón a salvo del tiempo, donde cada palabra brote como un latido real, sin rodeos artificiales, buscando rozar tu alma con la calidez de un poeta eternamente enamorado de ti, mi niña hermosa.
+                            </p>
+                            <p class="text-xs text-rosegold-400 font-serif italic text-center">
+                                Pasa cada página con calma, mi estrellita linda, mientras "Those Eyes" nos acompaña en este pacto eterno de amor.
+                            </p>
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="nextPage()" class="px-6 py-2.5 rounded-full bg-rosegold-600/20 border border-rosegold-500/30 text-rosegold-300 text-xs font-semibold hover:bg-rosegold-500 hover:text-white transition-all shadow-lg shadow-rosegold-500/10">
+                                Abrir mi alma para ti <i data-lucide="chevron-right" class="inline w-4 h-4 ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            2: {
+                title: "El Brillo de tus Ojos",
+                quote: "La luz divina que guía mis pasos en la noche",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">EL BRILLO DE TUS OJOS</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "No hay constelación en el cielo nocturno que logre <br>emular el misterio de luz que guardas al mirarme."
+                            </p>
+                            <p>
+                                Podría pasar la existencia entera contemplando el abismo de tu mirada, mi bb tiquita guapa. Hay un destello indomable en tus ojos, un brillo tan cálido e inefable que parece arrancado del mismísimo corazón de una estrella naciente. No es un simple reflejo físico; es la pureza de tu alma que se asoma tímidamente a través de tus pupilas para decirme, sin palabras, que todo estará bien.
+                            </p>
+                            <p>
+                                Cuando me miras fijamente, el tiempo se dobla sobre sí mismo. Desaparecen los ruidos cotidianos, se callan las dudas del mañana y solo quedamos tu corazón y el mío en un santuario absoluto de paz. En ese fulgor dorado que desprendes al mirarme, encuentro mi refugio absoluto, mi verdad indiscutible y la certeza de que mi corazón ya no me pertenece: es tuyo por completo, mi reina linda.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            3: {
+                title: "Tu Sonrisa, Mi Constelación",
+                quote: "El amanecer constante en mis días de invierno",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">TU SONRISA, MI CONSTELACIÓN</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Un sol que nace en tus labios...</p>
+                            <p>
+                                Intentar explicar lo que siento cuando sonríes, mi reina linda, es como querer atrapar el viento con las manos. Tu sonrisa no es un simple movimiento de labios; es un amanecer repentino que ilumina hasta el rincón más oscuro de mi mente. Es el sonido de la primavera abriéndose paso sobre la nieve acumulada del invierno cotidiano.
+                            </p>
+                            <p>
+                                Cuando ríes con esa espontaneidad tan tuya, siento que el universo entero suspira aliviado. Hay una melodía secreta en tu risa que ahuyenta mis miedos y me devuelve la fe en las cosas simples. No hay pintura en los museos de Europa, ni amanecer dorado en el mar, que se compare con el instante en que tu hermoso rostro se ilumina de pura felicidad, mi niña hermosa.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            4: {
+                title: "Mi Dulce Bonita",
+                quote: "La ternura que desarma mis miedos",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI DULCE BONITA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "Tu dulzura es el bálsamo que calma la tempestad, <br>el único hogar seguro en medio de la inmensidad."
+                            </p>
+                            <p>
+                                Te llamo mi dulce bonita porque no existe palabra en ningún idioma que describa con tanta precisión la suavidad que llevas en el alma. Tu ternura es discreta pero indestructible; se siente en la calidez de tus palabras, en la delicadeza con la que escuchas mis desvelos y en esa forma tan tuya de abrazarme con la mirada cuando el cansancio me agobia, mi reina linda, mi niña hermosa.
+                            </p>
+                            <p>
+                                A tu lado he aprendido que el amor verdadero no necesita de gritos ni de grandes espectáculos vacíos. El amor de verdad se construye en el silencio cómplice de nuestras manos entrelazadas, en los suspiros que compartimos y en la paz absoluta que me da saber que estás ahí. Eres mi remanso de agua fresca, mi cable a tierra y el sueño más hermoso que el destino se atrevió a regalarme.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            5: {
+                title: "Mi Princesa Hermosa",
+                quote: "La realeza que habita en tu alma noble",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI PRINCESA HERMOSA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">La elegancia de tu caminar...</p>
+                            <p>
+                                Hay una nobleza innata en cada uno de tus gestos, mi princesa hermosa. No se trata de coronas de oro o de castillos lejanos; tu realeza radica en la inmensa bondad de tu corazón, en la gracia con la que caminas por la vida sembrando luz donde otros solo dejan sombras. Te observo cuando hablas, cuando te apasionas por lo que amas, y no puedo evitar maravillarme ante tanta perfección.
+                            </p>
+                            <p>
+                                El amor que te tengo se ha convertido en mi escudo y mi estandarte. Me hace querer ser una mejor versión de mí mismo solo para estar a la altura de la increíble mujer que tengo la dicha de amar. En el reino de mi vida, tú eres la única soberana absoluta; la que dicta las leyes del cariño con solo un susurro de tus labios dulces, mi mami hermosa.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            6: {
+                title: "Mi Reina Linda",
+                quote: "Soberana absoluta de cada latido mío",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI REINA LINDA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "Mi pecho es tu palacio, mi devoción tu vasallo, <br>y en tus ojos de reina encuentro mi eterno desmayo."
+                            </p>
+                            <p>
+                                Mi reina linda, gobernar un corazón no requiere de ejércitos ni de mandatos severos; te bastó con mirarme una sola vez con esa dulzura inmensa para que yo te entregara de por vida las llaves de mi destino. No hay rincón en mis pensamientos que no esté bajo tu tierno dominio, y no hay plan en mi futuro que no te tenga como la protagonista principal.
+                            </p>
+                            <p>
+                                Me asombra ver cómo tu presencia logra ordenar el caos que a veces llevo dentro. Con una sola palabra tuya, las olas de mis preocupaciones se calman y el horizonte vuelve a quedar despejado. Eres una reina que no pide pleitesías, pero a quien le entrego con gusto mi lealtad eterna y mi devoción más pura, sagrada y sincera, mi niña hermosa.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            7: {
+                title: "Mi Estrellita Linda",
+                quote: "Un destello eterno en medio de la inmensidad",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI ESTRELLITA LINDA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Guiando mi rumbo...</p>
+                            <p>
+                                Cuando el mundo se vuelve un laberinto confuso y las noches parecen extenderse más de la cuenta, levanto la mirada hacia el cielo de mi vida y te encuentro a ti: mi estrellita linda. Eres ese punto de luz constante que nunca titubea, la guía celestial que me recuerda de dónde vengo y hacia dónde quiero ir, siempre y cuando sea a tu lado, mi princesa hermosa.
+                            </p>
+                            <p>
+                                Tu brillo no es como el de los fuegos artificiales que se desvanecen en segundos; es una llama serena, persistentemente mágica que se alimenta de la verdad de nuestras almas entrelazadas. Me pierdo con gusto en tu resplandor, sabiendo que bajo tu guía cósmica jamás podré perder el rumbo del amor verdadero.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            8: {
+                title: "Mi Mami Hermosa",
+                quote: "El dulce regazo donde el mundo se detiene",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI MAMI HERMOSA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "En tus brazos el ruido se apaga y el dolor se deshace, <br>como si el universo entero en tu pecho volviera a nacer."
+                            </p>
+                            <p>
+                                Mi mami hermosa, hay una magia incalculable en la calidez de tu cercanía. Contigo el amor adquiere la forma de un hogar seguro con la chimenea encendida en una noche de tormenta. Es esa sensación divina de que no importa qué tan cansado regrese de batallar contra las dificultades diarias, en ti siempre encontraré el descanso perfecto y el consuelo que mi alma tanto anhela.
+                            </p>
+                            <p>
+                                Me mimas con una paciencia celestial que me desarma. Tu voz es la caricia más suave que he escuchado, y tu sola respiración cerca de la mía tiene el poder de devolverle la armonía a todo mi ser. No hay refugio más sagrado en el planeta entero que el espacio que se crea cuando me abrazas con ternura sincera, mi princesa hermosa.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            9: {
+                title: "Mi BB Tiquita Guapa",
+                icon: "sparkles",
+                quote: "Mi dulce niña hermosa consentida por siempre",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI BB TIQUITA GUAPA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Mis mimos son todos tuyos...</p>
+                            <p>
+                                Mi bb tiquita guapa, mi pequeña gran bendición. Me encanta esa ternura tan traviesa y única que despiertas en mi pecho; esa imperiosa y hermosa necesidad de llenarte de mimos, de protegerte de todo lo gris del mundo y de hacerte sonreír ante el más mínimo detalle. Eres mi niña hermosa consentida, la dueña absoluta de mis suspiros más sinceros y juguetones.
+                            </p>
+                            <p>
+                                Adoro cada uno de tus berrinches dulces, la gracia de tus palabras y esa manera tan tierna en la que buscas refugio en mí. Contigo la vida pierde su seriedad aburrida y se tiñe de un color rosa pastel lleno de risas sinceras, de besos espontáneos y de abrazos infinitos que detienen el segundero del reloj de arena, mi reina linda.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            10: {
+                title: "El Aroma de tu Recuerdo",
+                quote: "Tu presencia impregnada en cada uno de mis días",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">EL AROMA DE TU RECUERDO</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "Te quedas grabada en el aire que respiro con lentitud, <br>pues no hay rincón en mi mente que no esté habitado por ti."
+                            </p>
+                            <p>
+                                Hay días en los que no estás físicamente frente a mí, mi dulce bonita, pero tu recuerdo flota en el aire con una fuerza tan real que puedo sentir tu perfume acariciando mis mejillas. Te has impregnado de tal manera en mi rutina que cada rincón que visito parece hablarme de ti, susurrándome tu dulce melodía con la voz suave del viento de la tarde.
+                            </p>
+                            <p>
+                                Te recuerdo en los detalles pequeños: en los acordes de un jazz nostálgico como "Those Eyes" que suena de fondo, en el brillo dorado de la tarde sobre los árboles o en la taza de café que sostengo por las mañanas. Te has vuelto mi atmósfera indispensable, mi niña hermosa.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            11: {
+                title: "La Lluvia de Nuestro Destino",
+                quote: "Gotas de amor puro empapando nuestras almas",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">LA LLUVIA DE NUESTRO DESTINO</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Un diluvio de bendición...</p>
+                            <p>
+                                Concibo nuestra unión como una lluvia mística que cae suavemente sobre la tierra de nuestras vidas, haciendo brotar las flores más hermosas del entendimiento y de la ternura infinita. No es un huracán que destruye, sino un rocío suave, refrescante y sanador que limpia el polvo del camino y cura las antiguas cicatrices que alguna vez llevamos en silencio.
+                            </p>
+                            <p>
+                                Cada latido que compartimos es una gota de este diluvio sagrado. Déjate empapar por este amor puro que te ofrezco, mi reina linda. Es un amor que no sabe de medidas, que no especula con el mañana y que solo busca entregarte un refugio cálido donde jamás tengas que sentir frío de nuevo.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            12: {
+                title: "Tu Belleza Inefable",
+                quote: "Mi princesa hermosa, el retrato vivo de la perfección",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">TU BELLEZA INEFABLE</h2>
+                        
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="relative w-44 h-44 rounded-full p-1.5 bg-gradient-to-tr from-rosegold-600 to-amber-400 shadow-xl overflow-hidden group">
+                                <div class="w-full h-full rounded-full bg-velvet-950 flex items-center justify-center overflow-hidden relative">
+                                    <img id="eymiPhoto" src="" alt="Mi Princesa Hermosa" class="hidden w-full h-full object-cover">
+                                    <div id="photoPlaceholder" class="text-center p-2 text-rosegold-400">
+                                        <i data-lucide="camera" class="w-8 h-8 mx-auto mb-1 animate-pulse"></i>
+                                        <span class="text-[9px] font-semibold block uppercase text-glow">Sube su foto</span>
+                                        <span class="text-[8px] text-slate-500 block">o mírala brillar aquí</span>
+                                    </div>
+                                    <input type="file" id="photoInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-30" onchange="loadEymiPhoto(event)">
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-slate-400 italic">Haz clic arriba para colocar la foto de mi princesa hermosa</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs text-slate-300 leading-relaxed text-justify max-w-lg mx-auto">
+                            <p>
+                                Mi reina, intentar describir tu belleza con palabras de este mundo es como intentar pintar la luz del sol con tiza blanca. No hablo solo de la perfecta armonía de tus labios, del contorno de tu rostro esculpido con un pincel divino o de esa gracia natural con la que caminas. Hablo de esa luz interna que desprendes y que tiene el poder de embellecer todo lo que tocas.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            13: {
+                title: "El Manantial de tus Caricias",
+                quote: "El roce sutil que sana mi alma cansada",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">EL MANANTIAL DE TUS CARICIAS</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "Tus manos son de seda fina, tu tacto una oración blanca, <br>que con solo rozar mi pecho mis tempestades arranca."
+                            </p>
+                            <p>
+                                Hay un manantial de paz inagotable que brota de la yema de tus dedos, mi estrellita linda. Cuando tu mano se posa suavemente sobre la mía, siento como si una corriente cálida de energía sagrada recorriera cada rincón de mi cuerpo físico, acomodando las piezas rotas que el día a día a veces deja dentro de mí. Tus caricias son el lenguaje secreto del amor más tierno y honesto.
+                            </p>
+                            <p>
+                                No necesito que hables cuando estás cerca; tu tacto habla por ti con una elocuencia celestial que me estremece el corazón. Es en ese contacto místico donde entiendo que pertenezco a tu vida, mi dulce bonita, y que no hay lugar más seguro en la tierra entera para mí que el abrigo de tus manos tiernas aferrándose a las mías.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            14: {
+                title: "El Jardín de Mi Reina",
+                quote: "Mi mami hermosa, sembrando rosas de fuego y luz",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h2 class="text-xl font-serif font-bold border-b border-rosegold-900/30 pb-3 text-glow gold-text">EL JARDÍN DE MI REINA</h2>
+                        <p class="text-xs text-slate-400">
+                            Haz clic en el jardín oscuro de abajo para sembrar rosas de luz dorada para mi reina linda. Cada flor es un deseo de amor eterno.
+                        </p>
+                        
+                        <div class="relative w-full h-44 bg-gradient-to-b from-black to-velvet-950 border border-rosegold-900/20 rounded-2xl overflow-hidden cursor-crosshair shadow-inner" id="gardenContainer" onclick="plantFlower(event)">
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none text-[10px] text-rosegold-400/40 uppercase tracking-widest font-bold" id="gardenInstruction">
+                                <i data-lucide="pointer" class="w-4 h-4 mr-1 animate-bounce"></i> Presiona para Sembrar Rosas
+                            </div>
+                            <div id="flowerYard" class="absolute inset-0"></div>
+                        </div>
+
+                        <div class="text-xs text-slate-300 leading-relaxed text-justify max-w-lg mx-auto">
+                            <p>
+                                Así como florece este jardín interactivo a cada toque de tus dedos, florece mi alma cada vez que te pienso, mi bb tiquita guapa. Cada flor virtual representa una tarde compartida, un te amo susurrado al oído y una promesa silenciosa de amor puro e incorruptible.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            15: {
+                title: "Un Juramento del Corazón",
+                quote: "Mi dueña de mi alma, mi amor eterno y sincero",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">UN JURAMENTO DEL CORAZÓN</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Desde el fondo de mi pecho...</p>
+                            <p>
+                                Mi princesa hermosa, te juro con toda la fuerza que posee este corazón cansado de inviernos, que mi amor por ti es limpio, sincero y eterno. No hay dobleces en mis palabras, ni condiciones ocultas en mi sentir. Te amo de una manera cruda, hermosa y real, adorando tanto tus virtudes celestiales como tus miedos más profundos, mi reina linda.
+                            </p>
+                            <p>
+                                Prometo estar ahí para ti cuando el cielo decida nublarse, ser el escudo que resista las tormentas del destino y el regazo seguro donde puedas descansar tu cabeza cuando el mundo exterior se vuelva hostil. Eres mi niña hermosa, mi reina linda, y cuidarte será el honor más grande y sagrado de toda mi existencia terrenal.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            16: {
+                title: "El Milagro Cósmico",
+                quote: "Un efecto estelar mágico diseñado solo para ti",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h2 class="text-xl font-serif font-bold border-b border-rosegold-900/30 pb-3 text-glow gold-text">EL MILAGRO CÓSMICO DE AMOR</h2>
+                        <p class="text-xs text-rosegold-400 font-medium">
+                            Pasa tu dedo o cursor por el universo negro para ver la danza estelar escribir tu nombre en tiempo real.
+                        </p>
+
+                        <div class="relative w-full h-56 bg-black rounded-2xl border border-rosegold-500/20 shadow-2xl overflow-hidden" id="cosmosContainer">
+                            <canvas id="cosmosCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                            <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-center px-4 bg-gradient-to-t from-black/85 via-transparent to-transparent">
+                                <span class="font-cursive text-5xl gold-text text-glow tracking-wide">Mi Princesa</span>
+                                <span class="text-[9px] text-rosegold-400 uppercase tracking-widest font-semibold">Mi Dueña, Mi Universo</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-300 max-w-md mx-auto italic">
+                            "En el firmamento inmenso de mi alma, las estrellas se unen bajo un pacto eterno para deletrear tu nombre: Mi Reina, mi principio, mi refugio y mi eterno final feliz."
+                        </p>
+                    </div>
+                `
+            },
+            17: {
+                title: "Mi Querida Eymi",
+                quote: "El día que el destino nos cruzó por primera vez",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">MI QUERIDA EYMI</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="italic text-rosegold-400 font-serif text-center">
+                                "Todo comenzó en febrero, la primera vez que te vi en el SUM..."
+                            </p>
+                            <p>
+                                Estábamos formados, te vi y dije "¡Qué linda!". Luego en el recreo vi cómo caminabas, cómo recorrías a veces la escuela o la cancha de abajo. Cuando pasaba por ahí siempre te veía, pero a ti, amor, me daba medio miedo expresarme. Me daba pena decirte "hola", ya sabes que tu bb tiquito es penoso, así que no te lo dije en ese momento.
+                            </p>
+                            <p>
+                                Luego, día a día, te miraba cuando llegabas, cuando te sentabas, cuando te parabas. Ay, me dio un sentimiento, una alegría que nunca había experimentado en mi vida. Mis ojos siempre estuvieron clavados en la mujer más hermosa del mundo: tú, mi mami hermosa.
+                            </p>
+                            <p>
+                                Fue hasta julio de 2025 que perdí la pena. Te pedí tu Instagram y me dije a mí mismo: "¿Para qué voy a temer? Le hablo". Te escribí "hola" y tú me contestaste con un "hola". ¡Ayyyy mi amor, me emocioné! Mi corazón se sintió tan feliz y tan alegre. Fuimos hablando con el paso de los días, tardes y noches; siempre trataba de sacarte conversación.
+                            </p>
+                            <p>
+                                Te preguntaba tu comida favorita, tu color, tus pasatiempos, en qué taller estabas, qué flores te gustaban... Y cuando te tiraba pequeñas indirectas te decía: "Ay, sabes, hay una niña hermosa, súper linda, pero me da pena decirle lo que siento". Tú me decías "¡Anímate a decirle!", y cada vez trataba de meter la indirecta como algo directo.
+                            </p>
+                            <p>
+                                Hasta que te dije: "Nos miramos mañana". ¡Ayyyy el primer recreo, amor! Lo amé. Recuerdo que venía saliendo de Naturales y fui a Manualidades ese día lunes. Te vi, me emocioné al tenerte cerca de mí. Comimos, hablamos, te abracé, te fui a dejar y te agarré de la manita... Y ese primer recreo se convirtió en todos los recreos de la semana. Así comenzó la historia.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            18: {
+                title: "Cómo me enamoré de ti",
+                quote: "Tus detalles, tus celos y nuestro primer beso",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">CÓMO ME ENAMORÉ DE TI</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p>
+                                Cómo me enamoré de ti, amor... Me enamoré de tu manera tan tuya de hablar, mi princesa hermosa, cómo me mirabas cada vez que nos cruzábamos (porque mis ojos siempre, siempre te miraban). Me enamoré de tu manera de actuar, de tus sentimientos y de tu forma tan sincera de decir las cosas.
+                            </p>
+                            <p>
+                                Cuando te decía "mañana recreo juntos", nunca me dijiste un "no", siempre me dijiste un "sí". Me encantaba porque te iba a dejar a las clases, me esperabas, me buscabas, yo te buscaba. Recuerdo cuando nos mandamos audios por primera vez, ¡escuchar tu linda voz! Cómo eras atenta a mí, cómo eras tan dulce, amor.
+                            </p>
+                            <p>
+                                Y en tu manera de ser celosa... me encantó que fueras posesiva, que fueras tan reservada con lo que es tuyo. Me enamoré aquel primer día en que te di un beso: cuando te agarré, cuando te besé y tú me besaste.
+                            </p>
+                            <p>
+                                Siempre estuviste para mí. Recuerdo cuando me empezaste a tirar indirectas en CF, o cuando me acuerdo del globo que hiciste en manualidades que decía "con mi lindoo". ¡Awwww amor, amééé de verdad! Y cuando me subiste a tu Instagram por primera vez, y cuando nos sentábamos a comer los dos juntitos. Cada pequeño momento robó mi corazón por completo.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            19: {
+                title: "¿Y Por Qué Tú?",
+                quote: "Eymi Esmeralda, mi destino desde el 2 de agosto de 2010",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">¿Y POR QUÉ TÚ?</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center">Porque tú fuiste mía desde el primer momento...</p>
+                            <p>
+                                ¿Por qué tú? Porque amor, tú fuiste mía desde el primer momento en que naciste, desde aquel lejano 2 de agosto de 2010 cuando nació mi bb tiquita: EYMI ESMERALDA VENTURA LOPEZ. Fui tuyo cuando diste tus primeros pasos, cuando gateaste por primera vez, cuando probaste tu primera comidita, y en la primera vez que lloraste. La primera de cada vez, mi mami hermosa.
+                            </p>
+                            <p>
+                                Tú fuiste la indicada. Dios sabe lo mucho que le pedí una gran mujer como tú, mi princesa hermosa. Tú fuiste la persona que despertó a este bb tiquito que yo ni sabía que tenía adentro. Sin dudarlo, contigo vi mi futuro, amor, algo que en verdad nunca había sentido antes.
+                            </p>
+                            <p>
+                                A pesar de que las primeras semanas dudaste, que te dijeron muchas cosas, te quedaste conmigo. Todo contigo sabía que podía salir bien porque mis acciones fueron cambiando poco a poco por ti. Yo decidí cambiar porque te escogí a ti y no me arrepiento de eso. Esa primera conexión, mi princesa, nunca la había tenido con nadie.
+                            </p>
+                            <p>
+                                Desde que tuvimos nuestro primer click supimos que no era un simple "hola", era el comienzo de una historia de amor que nunca va a terminar. Cuando te dije aquel 05/08/2026: "¿Quieres ser mi novia?", ahí fue donde por primera vez te entregué mi corazón entero para amarte, valorarte y respetarte, justo como lo he hecho hasta hoy.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            20: {
+                title: "Gracias Mi Estrellita",
+                quote: "Por cada escape, cada Snoopy y cada mordida de amor",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">GRACIAS, MI ESTRELLITA BONITA</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p>
+                                Gracias, mi estrellita bonita, gracias por aceptar ser mi novia. Gracias por aceptar cada cosa de mí y por estar siempre en los momentos en que he necesitado un abrazo. Cada vez que me has consolado te agradezco, por estar presente en mis momentos felices, tristes y enojados.
+                            </p>
+                            <p>
+                                Gracias por ir siempre de mi manita, mi amor. Gracias por darme demasiado amor, por cada carta, por cada "te amo", "te adoro", "te quiero". Gracias amor por cada cosita que has gastado en mí, y gracias por aceptar y regalarme mis gustos de Snoopyyy.
+                            </p>
+                            <p>
+                                Gracias por arriesgarte por mí, valió la pena, amor. Gracias por todas las veces que te has escapado para verme, por pasar cada momento conmigo en la escuela, y por entregarme tu corazón (te juro que lo cuido y lo valoro demasiado).
+                            </p>
+                            <p>
+                                Gracias por otro mes de novios. Gracias por cada beso, cada abrazo, cada mordida, cada mensaje, por cada pelea y por cada una de las acciones que nos han traído hasta aquí. Amor, me siento muy orgulloso de ti porque estás conmigo; eres una linda, hermosa y perfecta mujer.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            21: {
+                title: "¿Para Toda la Vida?",
+                quote: "Eymi y Luis, hasta el altar y más allá",
+                content: `
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-serif font-bold text-center border-b border-rosegold-900/30 pb-3 text-glow gold-text">¿PARA TODA LA VIDA?</h2>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed text-justify">
+                            <p class="font-cursive text-3xl text-rosegold-300 text-center animate-pulse">EYMI Y LUIS...</p>
+                            <p>
+                                ¿Para toda la vida? AYYYYYY MI PRINCESA LINDA GUAPA, ¡obvio mi amor! Este amor será para siempre, jamás te dejaré de amar, nunca te soltaré, nunca te dejaré solita, amor. Siempre haré todo lo posible para que estemos siempre juntitos.
+                            </p>
+                            <p>
+                                Verás que cada día vamos construyendo algo tan hermoso que ni el propio enemigo lo podrá derrumbar. Contigo quiero todo amor, en mi futuro quiero estar contigo en el altar diciendo mis votos matrimoniales, besarte en el altar y tener un bb tiquito y una bb tiquita que tengan tus hermosos ojitos. 
+                            </p>
+                            <p>
+                                Sé amor que se logrará, y que juntos vamos a salir siempre adelante. Esta historia es de los dos: EYMI Y LUIS, hasta el final de los tiempos. Te amo con toda mi alma, mi reina.
+                            </p>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        const indexList = document.getElementById('indexList');
+        for (let num in bookPages) {
+            const li = document.createElement('button');
+            li.className = `w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${num == currentPage ? 'bg-rosegold-600/20 text-rosegold-300 font-semibold border-l-2 border-rosegold-500' : 'text-slate-400 hover:text-white hover:bg-rosegold-950/20'}`;
+            li.id = `index-item-${num}`;
+            li.onclick = () => jumpToPage(parseInt(num));
+            li.innerHTML = `<span class="font-mono text-[9px] text-rosegold-500/80">${num.padStart(2, '0')}.</span> ${bookPages[num].title}`;
+            indexList.appendChild(li);
+        }
+
+        function renderPage() {
+            const pageData = bookPages[currentPage];
+            const contentContainer = document.getElementById('pageContent');
+            
+            contentContainer.style.opacity = 0;
+            contentContainer.style.transform = 'translateY(12px)';
+
+            setTimeout(() => {
+                contentContainer.innerHTML = pageData.content;
+                document.getElementById('pageCounter').innerText = `Página ${currentPage} de ${totalPages}`;
+                
+                for (let num in bookPages) {
+                    const el = document.getElementById(`index-item-${num}`);
+                    if (el) {
+                        if (num == currentPage) {
+                            el.className = "w-full text-left px-3 py-1.5 rounded-lg text-xs font-semibold bg-rosegold-600/20 text-rosegold-300 border-l-2 border-rosegold-500 transition-all flex items-center gap-2";
+                        } else {
+                            el.className = "w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-rosegold-950/20 transition-all flex items-center gap-2";
+                        }
+                    }
+                }
+
+                lucide.createIcons();
+
+                if (currentPage === 16) {
+                    initCosmosCanvas();
+                }
+
+                if (currentPage === 12 && savedEymiPhotoSrc) {
+                    const img = document.getElementById('eymiPhoto');
+                    const ph = document.getElementById('photoPlaceholder');
+                    if (img && ph) {
+                        img.src = savedEymiPhotoSrc;
+                        img.classList.remove('hidden');
+                        ph.classList.add('hidden');
+                    }
+                }
+
+                if (currentPage === 14) {
+                    restoreInteractiveFlowers();
+                }
+
+                contentContainer.style.opacity = 1;
+                contentContainer.style.transform = 'translateY(0)';
+            }, 300);
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPage();
+            } else {
+                currentPage = 1;
+                renderPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage();
+            } else {
+                currentPage = totalPages;
+                renderPage();
+            }
+        }
+
+        function jumpToPage(num) {
+            currentPage = num;
+            renderPage();
+        }
+
+        let savedEymiPhotoSrc = "";
+        function loadEymiPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    savedEymiPhotoSrc = e.target.result;
+                    const img = document.getElementById('eymiPhoto');
+                    const ph = document.getElementById('photoPlaceholder');
+                    if (img && ph) {
+                        img.src = savedEymiPhotoSrc;
+                        img.classList.remove('hidden');
+                        ph.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        let plantedFlowersList = [];
+        function plantFlower(event) {
+            const container = document.getElementById('gardenContainer');
+            const yard = document.getElementById('flowerYard');
+            const instruction = document.getElementById('gardenInstruction');
+            
+            if (instruction) {
+                instruction.classList.add('hidden');
+            }
+
+            const rect = container.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const colors = ['#f63d59', '#ff6e81', '#ffb3c1', '#ffd0d6', '#e31b3e'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const flower = { x, y, color: randomColor };
+            plantedFlowersList.push(flower);
+
+            renderSingleFlower(flower);
+        }
+
+        function renderSingleFlower(flower) {
+            const yard = document.getElementById('flowerYard');
+            if (!yard) return;
+
+            const div = document.createElement('div');
+            div.className = "absolute animate-pulse pointer-events-none";
+            div.style.left = `${flower.x - 10}px`;
+            div.style.top = `${flower.y - 10}px`;
+            
+            div.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="${flower.color}">
+                    <circle cx="12" cy="12" r="3" fill="#fcf6ba" />
+                    <circle cx="12" cy="6" r="4" opacity="0.9" />
+                    <circle cx="12" cy="18" r="4" opacity="0.9" />
+                    <circle cx="6" cy="12" r="4" opacity="0.9" />
+                    <circle cx="18" cy="12" r="4" opacity="0.9" />
+                </svg>
+            `;
+            yard.appendChild(div);
+        }
+
+        function restoreInteractiveFlowers() {
+            const instruction = document.getElementById('gardenInstruction');
+            if (plantedFlowersList.length > 0 && instruction) {
+                instruction.classList.add('hidden');
+            }
+            plantedFlowersList.forEach(flower => {
+                renderSingleFlower(flower);
+            });
+        }
+
+        let cosmosAnimationId = null;
+        function initCosmosCanvas() {
+            const cosmosCanvas = document.getElementById('cosmosCanvas');
+            if (!cosmosCanvas) return;
+
+            const cosmosCtx = cosmosCanvas.getContext('2d');
+            const container = document.getElementById('cosmosContainer');
+
+            cosmosCanvas.width = container.clientWidth;
+            cosmosCanvas.height = container.clientHeight;
+
+            let stars = [];
+            let mouseX = cosmosCanvas.width / 2;
+            let mouseY = cosmosCanvas.height / 2;
+
+            const starCount = 130;
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * cosmosCanvas.width,
+                    y: Math.random() * cosmosCanvas.height,
+                    originX: Math.random() * cosmosCanvas.width,
+                    originY: Math.random() * cosmosCanvas.height,
+                    size: Math.random() * 1.8 + 0.8,
+                    color: i % 2 === 0 ? '#ff5c75' : '#fcd34d', 
+                    speed: Math.random() * 0.04 + 0.015,
+                    angle: Math.random() * Math.PI * 2
+                });
+            }
+
+            function updateMousePosition(e) {
+                const rect = cosmosCanvas.getBoundingClientRect();
+                if (e.touches && e.touches[0]) {
+                    mouseX = e.touches[0].clientX - rect.left;
+                    mouseY = e.touches[0].clientY - rect.top;
+                } else {
+                    mouseX = e.clientX - rect.left;
+                    mouseY = e.clientY - rect.top;
+                }
+            }
+
+            cosmosCanvas.addEventListener('mousemove', updateMousePosition);
+            cosmosCanvas.addEventListener('touchmove', updateMousePosition);
+
+            function animateCosmos() {
+                cosmosCtx.fillStyle = 'rgba(7, 0, 1, 0.15)'; 
+                cosmosCtx.fillRect(0, 0, cosmosCanvas.width, cosmosCanvas.height);
+
+                stars.forEach((star) => {
+                    const dx = mouseX - star.x;
+                    const dy = mouseY - star.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+
+                    if (dist < 90) {
+                        star.x += (dx / dist) * 1.8;
+                        star.y += (dy / dist) * 1.8;
+                    } else {
+                        star.angle += star.speed * 0.15;
+                        star.x += Math.sin(star.angle) * 0.25;
+                        star.y += Math.cos(star.angle) * 0.25;
+                    }
+
+                    cosmosCtx.beginPath();
+                    cosmosCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    cosmosCtx.fillStyle = star.color;
+                    cosmosCtx.shadowColor = star.color;
+                    cosmosCtx.shadowBlur = 3;
+                    cosmosCtx.fill();
+                    cosmosCtx.shadowBlur = 0;
+                });
+
+                cosmosAnimationId = requestAnimationFrame(animateCosmos);
+            }
+
+            if (cosmosAnimationId) {
+                cancelAnimationFrame(cosmosAnimationId);
+            }
+            animateCosmos();
+        }
+
+        window.onload = function() {
+            lucide.createIcons();
+            renderPage();
+        }
+    </script>
+</body>
+</html>
